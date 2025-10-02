@@ -10,7 +10,7 @@ async def worker(i: int, sem: asyncio.Semaphore):
         print(f"Задача {i} завершилася за {delay} сек.")
 
 async def main():
-    semaphore = asyncio.Semaphore(5)
+    semaphore = asyncio.Semaphore(1)
     tasks = [worker(i, semaphore) for i in range(1, 51)]
     await asyncio.gather(*tasks)
 

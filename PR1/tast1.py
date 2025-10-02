@@ -28,8 +28,8 @@ async def main():
     con_time = await concurrent_run()
 
     print("\nПорівняння:")
-    print(f"Послідовно: {seq_time:.2f} сек.")
-    print(f"Конкурентно: {con_time:.2f} сек.")
+    print(f"Послідовно: {seq_time} сек.")
+    print(f"Конкурентно: {con_time} сек.")
 
 if __name__ == "__main__":
     asyncio.run(main())
