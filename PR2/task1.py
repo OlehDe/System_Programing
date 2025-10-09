@@ -21,29 +21,6 @@ async def handle_lifespan(scope: Scope, receive: Receive, send: Send):
             await send({"type": "lifespan.shutdown.complete"})
             break
 
-async def _send_response(send: Send, status: int, body: bytes):
-    await send({
-        "type": "http.response.start",
-        "status": status,
-        "headers": [
-            [b"content-type", b"text/plain; charset=utf-8"],
-        ],
-    })
-    await send({
-        "type": "http.response.body",
-        "body": body,
-        "more_body": False,
-    })
-
-async def hello_endpoint(scope: Scope, receive: Receive, send: Send):
-    await _send_response(send, 200, b"Hello world!")
-
-async def goodbye_endpoint(scope: Scope, receive: Receive, send: Send):
-    await _send_response(send, 200, b"Goodbye world")
-
-async def not_found_endpoint(scope: Scope, receive: Receive, send: Send):
-    await _send_response(send, 404, b"Not Found")
-
 async def handle_http(scope: Scope, receive: Receive, send: Send):
     print(f"HTTP handler: {scope.get('method')} {scope.get('path')}")
     disconnected = False
@@ -77,6 +54,29 @@ async def handle_http(scope: Scope, receive: Receive, send: Send):
         await goodbye_endpoint(scope, receive, send)
     else:
         await not_found_endpoint(scope, receive, send)
+
+async def _send_response(send: Send, status: int, body: bytes):
+    await send({
+        "type": "http.response.start",
+        "status": status,
+        "headers": [
+            [b"content-type", b"text/plain; charset=utf-8"],
+        ],
+    })
+    await send({
+        "type": "http.response.body",
+        "body": body,
+        "more_body": False,
+    })
+
+async def hello_endpoint(scope: Scope, receive: Receive, send: Send):
+    await _send_response(send, 200, b"Hello world!")
+
+async def goodbye_endpoint(scope: Scope, receive: Receive, send: Send):
+    await _send_response(send, 200, b"Goodbye world")
+
+async def not_found_endpoint(scope: Scope, receive: Receive, send: Send):
+    await _send_response(send, 404, b"Not Found")
 
 async def app(scope: Scope, receive: Receive, send: Send):
     global connect
