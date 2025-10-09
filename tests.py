@@ -20,28 +20,35 @@ class TestBookEndpoints:
             assert response.status_code == 201
             book = response.json()
             assert book["title"] == "New Book"
+            self.created_id = book["id"]
 
     def test_get_book(self):
         with TestClient(app) as client:
-            response = client.get("/books/1")
+            post_resp = client.post("/books", json={"title": "Test Book", "author": "Tester"})
+            book_id = post_resp.json()["id"]
+            response = client.get(f"/books/{book_id}")
             assert response.status_code == 200
-            book = response.json()
-            assert "title" in book
+            data = response.json()
+            assert data["title"] == "Test Book"
 
     def test_update_book(self):
         with TestClient(app) as client:
-            response = client.put("/books/1", json={"title": "Updated 1984", "author": "George Orwell"})
+            # створюємо книгу
+            post_resp = client.post("/books", json={"title": "Old Title", "author": "Someone"})
+            book_id = post_resp.json()["id"]
+            response = client.put(f"/books/{book_id}", json={"title": "Updated Title", "author": "Someone"})
             assert response.status_code == 200
-            book = response.json()
-            assert book["title"] == "Updated 1984"
+            data = response.json()
+            assert data["title"] == "Updated Title"
 
     def test_delete_book(self):
         with TestClient(app) as client:
-            response = client.delete("/books/2")
+            post_resp = client.post("/books", json={"title": "Delete Me", "author": "No One"})
+            book_id = post_resp.json()["id"]
+            response = client.delete(f"/books/{book_id}")
             assert response.status_code == 200
-            msg = response.json()
-            assert msg["message"] == "Book deleted"
-
+            get_resp = client.get(f"/books/{book_id}")
+            assert get_resp.status_code == 404
 
 class TestJsonStorage:
     def test_json_file_created(self):

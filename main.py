@@ -12,12 +12,10 @@ books = {}
 next_id = 1
 
 def save_to_json():
-    """Зберігає книги у файл books.json"""
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(list(books.values()), f, ensure_ascii=False, indent=2)
 
 async def startup():
-    """Завантажує книги або створює стартові"""
     global books, next_id
     if DATA_FILE.exists():
         with open(DATA_FILE, "r", encoding="utf-8") as f:

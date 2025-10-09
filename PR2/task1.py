@@ -5,8 +5,7 @@ Message: TypeAlias = MutableMapping[str, Any]
 Receive: TypeAlias = Callable[[], Awaitable[Message]]
 Send: TypeAlias = Callable[[Message], Awaitable[None]]
 
-total_connections = 0
-
+connect = 0
 
 async def handle_lifespan(scope: Scope, receive: Receive, send: Send):
     print("LIFESPAN handler started")
@@ -22,8 +21,6 @@ async def handle_lifespan(scope: Scope, receive: Receive, send: Send):
             await send({"type": "lifespan.shutdown.complete"})
             break
 
-
-
 async def _send_response(send: Send, status: int, body: bytes):
     await send({
         "type": "http.response.start",
@@ -38,7 +35,6 @@ async def _send_response(send: Send, status: int, body: bytes):
         "more_body": False,
     })
 
-
 async def hello_endpoint(scope: Scope, receive: Receive, send: Send):
     await _send_response(send, 200, b"Hello world!")
 
@@ -48,12 +44,10 @@ async def goodbye_endpoint(scope: Scope, receive: Receive, send: Send):
 async def not_found_endpoint(scope: Scope, receive: Receive, send: Send):
     await _send_response(send, 404, b"Not Found")
 
-
 async def handle_http(scope: Scope, receive: Receive, send: Send):
     print(f"HTTP handler: {scope.get('method')} {scope.get('path')}")
     disconnected = False
     body_chunks: list[bytes] = []
-
 
     while True:
         message: Message = await receive()
@@ -84,11 +78,10 @@ async def handle_http(scope: Scope, receive: Receive, send: Send):
     else:
         await not_found_endpoint(scope, receive, send)
 
-
 async def app(scope: Scope, receive: Receive, send: Send):
-    global total_connections
-    total_connections += 1
-    current_connection = total_connections
+    global connect
+    connect += 1
+    current_connection = connect
     print(f"Connection {current_connection}: Scope: {scope}")
 
     if scope["type"] == "lifespan":
@@ -97,7 +90,6 @@ async def app(scope: Scope, receive: Receive, send: Send):
         await handle_http(scope, receive, send)
 
     print(f"Connection {current_connection}: Completed")
-
 
 def main():
     import uvicorn
@@ -108,7 +100,6 @@ def main():
         log_level="info",
         use_colors=False,
     )
-
 
 if __name__ == "__main__":
     main()
